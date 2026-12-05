@@ -20,11 +20,19 @@ def main() -> int:
         print("line must be a single sentence with no surrounding whitespace",
               file=sys.stderr)
         return 1
+    if "\n" in LINE or "\r" in LINE:
+        print("line must not contain a newline", file=sys.stderr)
+        return 1
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
+    # Round-trip check: what landed on disk must be exactly the line.
+    with open(path, "rb") as f:
+        if f.read().decode("utf-8") != LINE:
+            print("written entry does not match the line", file=sys.stderr)
+            return 1
     return 0
 
 
